@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Кликер · простые символы</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a1f2e 0%, #0c1b20 100%);
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .game-wrapper {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(18, 28, 36, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 56px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.06);
+            padding: 28px 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .clicker-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .score-panel {
+            background: #0e1c24;
+            width: 100%;
+            border-radius: 100px;
+            padding: 18px 10px;
+            box-shadow: inset 0 6px 8px rgba(0,0,0,0.5), inset 0 -2px 5px rgba(255,255,255,0.05);
+            border-bottom: 2px solid #2d4b5a;
+        }
+
+        .score-display {
+            font-size: 62px;
+            font-weight: 900;
+            text-align: center;
+            color: #d4f4ff;
+            text-shadow: 0 0 12px #00e0ff, 0 0 30px #0088b0, 0 4px 0 #004e66;
+            letter-spacing: 4px;
+            line-height: 1;
+            word-break: break-word;
+        }
+
+        /* КНОПКА КЛИКА — текст вместо эмодзи */
+        .click-mega-btn {
+            width: 100%;
+            aspect-ratio: 1 / 0.9;
+            max-width: 360px;
+            background: radial-gradient(circle at 30% 30%, #ffd966, #e6ac00);
+            border-radius: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 18px 0 #8f5e00, 0 25px 30px rgba(0,0,0,0.5), inset 0 -4px 12px rgba(0,0,0,0.4), inset 0 8px 8px rgba(255,255,255,0.5);
+            border: 3px solid #ffc107;
+            transition: all 0.05s cubic-bezier(0.2, 1.2, 0.8, 1);
+            margin: 12px 0 8px;
+        }
+
+        .click-mega-btn:active {
+            transform: translateY(16px);
+            box-shadow: 0 6px 0 #7a4f00, 0 25px 35px rgba(0,0,0,0.6), inset 0 -2px 8px rgba(0,0,0,0.5), inset 0 8px 10px rgba(255,255,255,0.4);
+        }
+
+        .btn-text-simple {
+            font-size: 52px;
+            font-weight: 900;
+            color: #1e2f3a;
+            text-shadow: 0 4px 0 #ffd966, 0 8px 12px black;
+            letter-spacing: 8px;
+            background: rgba(255,255,200,0.2);
+            padding: 12px 30px;
+            border-radius: 60px;
+            backdrop-filter: blur(2px);
+            line-height: 1;
+        }
+
+        .upgrade-section {
+            background: #0f1e24c0;
+            backdrop-filter: blur(4px);
+            width: 100%;
+            border-radius: 48px;
+            padding: 24px 18px;
+            margin-top: 8px;
+            border: 1px solid #2b5a66;
+            box-shadow: inset 0 0 12px #00161c, 0 10px 20px #00000030;
+        }
+
+        .upgrade-title {
+            color: #b0e6ff;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 2px;
+            border-bottom: 1px dashed #3e8b9b;
+            padding-bottom: 10px;
+            text-shadow: 0 2px 2px black;
+        }
+
+        .upgrade-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .upgrade-item {
+            background: linear-gradient(145deg, #1a2f38, #0f2027);
+            flex: 1 1 180px;
+            padding: 18px 10px;
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #2e7f8b;
+            box-shadow: 0 10px 0 #0e1a1e, 0 8px 16px black;
+            transition: 0.08s;
+            cursor: pointer;
+        }
+
+        .upgrade-item:active {
+            transform: translateY(8px);
+            box-shadow: 0 4px 0 #0b1519, 0 10px 20px black;
+        }
+
+        .upgrade-item.disabled {
+            opacity: 0.5;
+            filter: grayscale(0.8);
+            border-color: #5e4747;
+            box-shadow: 0 8px 0 #130f0f;
+            pointer-events: none;
+        }
+
+        /* Текст вместо эмодзи */
+        .upgrade-simple-icon {
+            font-size: 36px;
+            font-weight: 900;
+            background: #0f2a33;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 40px;
+            margin-bottom: 8px;
+            color: #ffd966;
+            border: 2px solid #f0b300;
+            box-shadow: inset 0 -3px 0 #654321;
+        }
+
+        .upgrade-desc {
+            font-weight: 700;
+            font-size: 18px;
+            color: #ffddaa;
+            text-shadow: 0 2px 0 #412d00;
+        }
+
+        .upgrade-power {
+            font-size: 24px;
+            font-weight: 900;
+            color: #b9f3ff;
+            background: #0f262e;
+            padding: 6px 18px;
+            border-radius: 50px;
+            margin: 10px 0 4px;
+            border: 1px solid #00d0ff;
+            box-shadow: inset 0 2px 5px black;
+        }
+
+        .upgrade-cost {
+            font-size: 18px;
+            background: #0d0e1c;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: #ffb347;
+            font-weight: bold;
+            box-shadow: inset 0 2px 5px black;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            border: 1px solid #ff9900;
+        }
+
+        .reset-area {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .reset-btn {
+            background: #1f313a;
+            border: 1px solid #4f7f8f;
+            color: #c6d9df;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 18px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            box-shadow: 0 6px 0 #0d181c;
+            transition: 0.06s;
+            cursor: pointer;
+        }
+
+        .reset-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #0d181c;
+        }
+
+        .footer-notice {
+            color: #5a8893;
+            margin-top: 12px;
+            font-size: 15px;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 450px) {
+            .game-wrapper { padding: 20px 16px; }
+            .score-display { font-size: 48px; }
+            .btn-text-simple { font-size: 42px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="clicker-card">
+
+            <div class="score-panel">
+                <div id="scoreDisplay" class="score-display">0</div>
+            </div>
+            <div id="clickButton" class="click-mega-btn">
+                <span class="btn-text-simple">CLICK</span>
+            </div>
+
+            <div class="upgrade-section">
+                <div class="upgrade-title">
+                    <span>--> Powers <--</span>
+                </div>
+                <div class="upgrade-grid" id="upgradeContainer">
+                    <!-- Power 1: Strenght +1 -->
+                    <div id="upgrade1" class="upgrade-item">
+                        <span class="upgrade-simple-icon">+1</span>
+                        <span class="upgrade-desc"> Power Of Click </span>
+                        <span class="upgrade-power" id="upgrade1Power">+1</span>
+                        <span class="upgrade-cost">
+                            <span> Money </span> <span id="upgrade1Cost">20</span>
+                        </span>
+                    </div>
+                    <!-- Улучшение 2: сила +5 -->
+                    <div id="upgrade2" class="upgrade-item">
+                        <span class="upgrade-simple-icon">+5</span>
+                        <span class="upgrade-desc"> Super Click </span>
+                        <span class="upgrade-power" id="upgrade2Power">+5</span>
+                        <span class="upgrade-cost">
+                            <span>Money</span> <span id="upgrade2Cost">80</span>
+                        </span>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: center; margin-top: 8px; color: #b2d8e0;">
+                    <span id="upgradeHint">power: 1 | per click</span>
+                </div>
+            </div>
+
+            <div class="reset-area">
+                <div id="resetBtn" class="reset-btn">
+                    <span></span>new game
+                </div>
+            </div>
+            <div class="footer-notice">
+                *click * collect coins * buy +1 and +5*
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            "use strict";
+
+            let score = 0;
+            let clickPower = 1;
+            let upgrade1Level = 0;   // 0 - не куплено, 1 - куплено
+            let upgrade2Level = 0;
+
+            const UPGRADE1_COST = 20;
+            const UPGRADE2_COST = 80;
+
+            const scoreEl = document.getElementById('scoreDisplay');
+            const clickBtn = document.getElementById('clickButton');
+            const upgrade1El = document.getElementById('upgrade1');
+            const upgrade2El = document.getElementById('upgrade2');
+            const upgrade1CostEl = document.getElementById('upgrade1Cost');
+            const upgrade2CostEl = document.getElementById('upgrade2Cost');
+            const resetBtn = document.getElementById('resetBtn');
+            const upgradeHint = document.getElementById('upgradeHint');
+
+            function updateScoreUI() {
+                scoreEl.innerText = score;
+            }
+
+            function recalcClickPower() {
+                let power = 1;
+                if (upgrade1Level === 1) power += 1;
+                if (upgrade2Level === 1) power += 5;
+                clickPower = power;
+                return clickPower;
+            }
+
+            function updateUpgradeButtonsState() {
+                // улучшение 1
+                if (upgrade1Level === 0) {
+                    if (score >= UPGRADE1_COST) {
+                        upgrade1El.classList.remove('disabled');
+                    } else {
+                        upgrade1El.classList.add('disabled');
+                    }
+                } else {
+                    upgrade1El.classList.add('disabled');
+                }
+
+                // улучшение 2
+                if (upgrade2Level === 0) {
+                    if (score >= UPGRADE2_COST) {
+                        upgrade2El.classList.remove('disabled');
+                    } else {
+                        upgrade2El.classList.add('disabled');
+                    }
+                } else {
+                    upgrade2El.classList.add('disabled');
+                }
+            }
+
+            function refreshUI() {
+                updateScoreUI();
+                updateUpgradeButtonsState();
+                upgradeHint.innerText = `сила: ${clickPower} | за клик`;
+            }
+
+            function handleMainClick() {
+                score += clickPower;
+                refreshUI();
+            }
+
+            function tryBuyUpgrade1() {
+                if (upgrade1Level === 1) return false;
+                if (score >= UPGRADE1_COST) {
+                    score -= UPGRADE1_COST;
+                    upgrade1Level = 1;
+                    recalcClickPower();
+                    refreshUI();
+                    return true;
+                }
+                return false;
+            }
+
+            function tryBuyUpgrade2() {
+                if (upgrade2Level === 1) return false;
+                if (score >= UPGRADE2_COST) {
+                    score -= UPGRADE2_COST;
+                    upgrade2Level = 1;
+                    recalcClickPower();
+                    refreshUI();
+                    return true;
+                }
+                return false;
+            }
+
+            function resetGame() {
+                score = 0;
+                upgrade1Level = 0;
+                upgrade2Level = 0;
+                upgrade1CostEl.innerText = UPGRADE1_COST;
+                upgrade2CostEl.innerText = UPGRADE2_COST;
+                recalcClickPower();
+                upgrade1El.classList.remove('disabled');
+                upgrade2El.classList.remove('disabled');
+                refreshUI();
+            }
+            clickBtn.addEventListener('click', function(e) {
+                handleMainClick();
+            });
+
+            clickBtn.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                handleMainClick();
+            }, { passive: false });
+
+            upgrade1El.addEventListener('click', function(e) {
+                if (!upgrade1El.classList.contains('disabled')) {
+                    tryBuyUpgrade1();
+                }
+            });
+
+            upgrade2El.addEventListener('click', function(e) {
+                if (!upgrade2El.classList.contains('disabled')) {
+                    tryBuyUpgrade2();
+                }
+            });
+
+            resetBtn.addEventListener('click', function() {
+                resetGame();
+            });
+
+            // start
+            function initGame() {
+                recalcClickPower();
+                refreshUI();
+                upgrade1CostEl.innerText = UPGRADE1_COST;
+                upgrade2CostEl.innerText = UPGRADE2_COST;
+            }
+
+            initGame();
+        })();
+    </script>
+</body>
+</html>
